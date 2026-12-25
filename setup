@@ -1,0 +1,40 @@
+#!/bin/bash
+# Installs the reader as a system service, or removes it again.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+library=/usr/local/lib/mg-ram-temp-reader
+unit=mg-ram-temp-reader.service
+
+case ${1:-} in
+  install | remove) ;;
+  *) echo "Usage: setup install|remove" >&2; exit 2 ;;
+esac
+
+if ((EUID)); then
+  cmd=("$here/setup" "$1")
+  if [[ -t 0 ]]; then exec sudo -- "${cmd[@]}"; fi
+  reason="The RAM temperature reader needs a small system service"
+  [[ $1 == remove ]] && reason="Removes the RAM temperature reader's system service"
+  omarchy-shell -q omarchy.polkit expect "${cmd[*]}" "$reason" || true
+  exec pkexec "${cmd[@]}"
+fi
+
+if [[ $1 == install ]]; then
+  modprobe i2c-dev
+  # Says what it finds, and stops here when that is nothing.
+  python3 -I "$here/reader.py" --once
+  # A copy, so that what runs as root is not a file any program of yours can change.
+  install -D -m 0644 "$here/reader.py" "$library/reader.py"
+  install -m 0644 "$here/$unit" "/etc/systemd/system/$unit"
+  systemctl daemon-reload
+  systemctl enable --quiet "$unit"
+  systemctl restart "$unit"
+  echo "Installed. It starts with the computer."
+else
+  systemctl disable --quiet --now "$unit" 2>/dev/null || true
+  rm -f "/etc/systemd/system/$unit" "$library/reader.py"
+  if [[ -d $library ]]; then rmdir --ignore-fail-on-non-empty "$library"; fi
+  systemctl daemon-reload
+  echo "Removed."
+fi
