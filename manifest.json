@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mg.ram-temp-reader",
   "name": "RAM temperature reader",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "mg",
   "description": "Reads the temperature of DDR5 memory in the background, on laptops where Linux does not",
   "kinds": [

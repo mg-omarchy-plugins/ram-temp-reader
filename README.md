@@ -1,5 +1,7 @@
 # RAM temperature reader
 
+[![Version](https://img.shields.io/github/v/release/mg-omarchy-plugins/ram-temp-reader?label=version)](https://github.com/mg-omarchy-plugins/ram-temp-reader/releases)
+
 An [Omarchy](https://omarchy.org) shell plugin that reads the temperature of DDR5 memory in the background, on laptops where Linux does not. It has no window or icon of its own: [System gauges](https://github.com/mg-omarchy-plugins/system-gauges) shows the numbers.
 
 ## Do you need it?
@@ -52,6 +54,10 @@ python3 tests/test_reader.py
 sudo python3 -I reader.py --once
 omarchy plugin validate .
 ```
+
+## Versions
+
+The [releases page](https://github.com/mg-omarchy-plugins/ram-temp-reader/releases) says what changed in each version. The middle number goes up for new features, the last one for fixes. `omarchy plugin update mg.ram-temp-reader` brings the newest.
 
 ## License
 
